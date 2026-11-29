@@ -31,11 +31,17 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
 
     setLoading(false)
     if (result.error) {
-      setError(
-        mode === 'sign-up'
-          ? 'No se pudo crear la cuenta. Usa una contraseña de al menos 8 caracteres.'
-          : 'Correo o contraseña incorrectos.',
-      )
+      if (mode === 'sign-in') {
+        setError('Correo o contraseña incorrectos.')
+      } else if (result.error.code === 'PASSWORD_TOO_SHORT') {
+        setError('Usa una contraseña de al menos 8 caracteres.')
+      } else if (result.error.code === 'USER_ALREADY_EXISTS') {
+        setError('Ya existe una cuenta con ese correo.')
+      } else {
+        setError(
+          `No se pudo crear la cuenta: ${result.error.message ?? 'error desconocido'}`,
+        )
+      }
       return
     }
     router.push('/admin')
