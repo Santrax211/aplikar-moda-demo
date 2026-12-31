@@ -2,6 +2,13 @@ import { betterAuth } from 'better-auth'
 import { APIError } from 'better-auth/api'
 import { pool } from '@/lib/db'
 
+// Every public domain assigned to the production deployment must be trusted,
+// otherwise Better Auth rejects sign-in requests from it with "Invalid origin".
+const PRODUCTION_DOMAINS = [
+  'aplikar-moda-demo.vercel.app',
+  'execute-and-review-file.vercel.app',
+]
+
 export const auth = betterAuth({
   database: pool,
   baseURL:
@@ -54,6 +61,7 @@ export const auth = betterAuth({
           ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
             ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
             : []),
+          ...PRODUCTION_DOMAINS.map((domain) => `https://${domain}`),
         ]
       : []),
   ],
